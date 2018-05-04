@@ -51,3 +51,36 @@ function balanceOf(address owner) public view returns (uint256) {
     return balances[owner];
 }
 ```
+
+`view` - function modifier. It tells the compiler that this function does not change anything in the blockchain, but simply wants to get value from mapping. This helps optimize the compiler's work and make computing less costly. 
+
+Create a function by which you can get totalSupply_ of the token.
+
+```js
+function totalSupply() public view returns (uint256) {
+    return totalSupply_;
+}
+```
+
+As you can see, so far the functionality does not allow us to send tokens to other users. So let's write the `transfer` function.
+
+```js
+function transfer(address _to, uint256 _value) public returns (bool) {
+    // here we don't allow to throw the tokens at a zero address
+    require(_to != address(0));
+    // here we check whether the sender has an appropriate number of tokens
+    require(_value <= balances[msg.sender]);
+
+    // here we reduce the sender's balance by the appropriate amount
+    balances[msg.sender] = balances[msg.sender] - _value;
+    // here we increase the payee's balance by the appropriate amount
+    balances[_to] = balances[_to] + _value;
+    // event about token transfer
+    emit Transfer(msg.sender, _to, _value);
+    return true;
+}
+```
+
+This function has a lot new. Let's look at everything in order.
+
+`require` - a function that is built into Solidity and allows you to stop the code execution and make changes to the blockchain if the conditions specified in it are not met. If (_to! = Address (0)) == true, then the code will run further. If it is false, the throwing mechanism will work.
