@@ -71,7 +71,7 @@ function totalSupply() public view returns (uint256) {
 }
 ```
 
-Як бачимо, поки що функціонал не дозволяє нам перекидувати токени на іншим користувачам. Тому напишемо функцію `transfer`.
+Як бачимо, поки що функціонал не дозволяє нам перекидувати токени іншим користувачам. Тому напишемо функцію `transfer`.
 
 ```js
 function transfer(address _to, uint256 _value) public returns (bool) {
