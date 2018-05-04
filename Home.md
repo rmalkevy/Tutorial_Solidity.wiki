@@ -66,14 +66,14 @@ function balanceOf(address owner) public view returns (uint256) {
 }
 ```
 
-`view` - модифікатор функції. Він каже компілятору, що ця функція не змінює нічого в блокчейні, а просто хоче отримати значення з mapping. Це допомагає оптимізувати роботу компілятора і зробити обчислення менш затратними.
+`view` - модифікатор функції. Він каже компілятору, що ця функція не змінює нічого в блокчейні, а просто хоче отримати значення з `mapping`. Це допомагає оптимізувати роботу компілятора і зробити обчислення менш затратними.
 
 
 Створюємо функцію, за допомогою якої можна подивитись `totalSupply_` нашого контракту.
 
 ```js
 function totalSupply() public view returns (uint256) {
-	return totalSupply_;
+    return totalSupply_;
 }
 ```
 
@@ -170,11 +170,11 @@ allowed[user][someContract] = 100000;
 
 ```js
 function approve(address _spender, uint256 _value) public returns (bool) {
-	// Встановлюємо ліміт токенів
-	allowed[msg.sender][_spender] = _value;
-	// Івент про затвердження ліміту використання токенів
-	emit Approval(msg.sender, _spender, _value);
-	return true;
+    // Встановлюємо ліміт токенів
+    allowed[msg.sender][_spender] = _value;
+    // Івент про затвердження ліміту використання токенів
+    emit Approval(msg.sender, _spender, _value);
+    return true;
 }
 ```
 
@@ -185,7 +185,7 @@ event Approval(address indexed owner, address indexed spender, uint256 value);
 ```
 
 
-За допомогою функції transfer ми можемо тільки перекидати токени з msg.sender до отримувача. Тепер за допомогою змінної allowed ми напишемо функцію, яка зможе перекидувати токени з будь-якого адреса на інший.
+За допомогою функції `transfer` ми можемо тільки перекидати токени з `msg.sender` до отримувача. Тепер за допомогою змінної allowed ми напишемо функцію, яка зможе перекидувати токени з будь-якого адреса на інший.
 
 ```js
 function transferFrom(address _from, address _to, uint256 _value) public returns (bool) {
@@ -204,11 +204,11 @@ function transferFrom(address _from, address _to, uint256 _value) public returns
 }
 ```
 
-Для того, щоб подивитись яку кількість токенів дозволено використовувати одному користувачу від імені іншого напишемо функцію allowance.
+Для того, щоб подивитись яку кількість токенів дозволено використовувати одному користувачу від імені іншого напишемо функцію `allowance`.
 
 ```js
 function allowance(address _owner, address _spender) public view returns (uint256) {
-	return allowed[_owner][_spender];
+    return allowed[_owner][_spender];
 }
 ```
 
