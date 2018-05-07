@@ -83,4 +83,132 @@ function transfer(address _to, uint256 _value) public returns (bool) {
 
 This function has a lot new. Let's look at everything in order.
 
-`require` - a function that is built into Solidity and allows you to stop the code execution and make changes to the blockchain if the conditions specified in it are not met. If (_to! = Address (0)) == true, then the code will run further. If it is false, the throwing mechanism will work.
+`require` - a function that is built into Solidity and allows you to stop the code execution and make changes to the blockchain if the conditions specified in it are not met. If (_to != Address (0)) == true, then the code will run further. If it is false, the throwing mechanism will work.
+
+`emit Transfer (...)` is an event that we have not yet written. Events are used to report certain operations. There are some programs that are able to catch and show their message to the user. For example - electronic wallets are able to catch events and show them to the user. 
+`msg.sender` is the user who calls the function. `msg` is an object that is built into Solidity. Works as a global variable. 
+
+Implementation of `event Transfer`.
+In the events, there is only a signature without realization.
+
+```js
+event Transfer(address indexed _from, address indexed _to, uint256 _value);
+```
+
+Now our contract with the basic functionality looks like this.
+
+```js
+contract MalCoin {
+    mapping(address => uint256) balances;
+    uint256 totalSupply_;
+
+    event Transfer(address indexed _from, address indexed _to, uint256 _value);
+
+    function totalSupply() public view returns (uint256) {
+    	return totalSupply_;
+    }
+
+    function transfer(address _to, uint256 _value) public returns (bool) {
+    	require(_to != address(0));
+    	require(_value <= balances[msg.sender]);
+
+    	balances[msg.sender] = balances[msg.sender] - _value;
+    	balances[_to] = balances[_to] + _value;
+    	emit Transfer(msg.sender, _to, _value);
+    	return true;
+    }
+
+    function balanceOf(address _owner) public view returns (uint256) {
+    	return balances[_owner];
+    }
+}
+```
+
+### Fourth step
+
+Fill the contract with a full functionality that meets the ERC20 standard. There are situations when you need to allow other users or contracts to use your token balance. To do this, we create a mapping that stores information about how many tokens one user has allowed to use for another user.
+
+```js
+mapping (address => mapping (address => uint256)) internal allowed;
+```
+
+This mapping looks odd. But with the help of it you can do the following:
+
+```js
+address public user = 0xdd870fa1b7c4700f2bd7f44238821c26f7392148
+address public user1 = 0xca35b7d915458ef540ade6068dfe2f44e8fa733c
+address public user2 = 0x14723a09acff6d2a60dcdf7aa4aff308fddc160c
+address public someContract = 0x4b0897b0513fdc7c541b6d9d7e929c4e5364d2db
+
+allowed[user][user1] = 1000;
+allowed[user][user2] = 20000;
+allowed[user][someContract] = 100000;
+```
+
+As you can see, the user allowed user1 to use 1000 tokens, and user2 - 20000, and someContract - 100000.
+
+Now I am going to write a function that will set a token limit.
+
+```js
+function approve(address _spender, uint256 _value) public returns (bool) {
+    // setting token limit
+    allowed[msg.sender][_spender] = _value;
+    // event about setting of token limit
+    emit Approval(msg.sender, _spender, _value);
+    return true;
+}
+```
+
+Implementation of `event Approval`.
+
+```js
+event Approval(address indexed owner, address indexed spender, uint256 value);
+```
+
+With the `transfer` function, we can only transfer the tokens from `msg.sender` to the recipient. Now, with the help of the `allowed` variable, we will write a function that can transfer the tokens from any address to another.
+
+```js
+function transferFrom(address _from, address _to, uint256 _value) public returns (bool) {
+    require(_to != address(0));
+    require(_value <= balances[_from]);
+    //  Here we check if _from gave to the msg.sender permission to send tokens
+    require(_value <= allowed[_from][msg.sender]);
+
+    balances[_from] = balances[_from] - _value;
+    balances[_to] = balances[_to] + _value;
+
+    // Decrease the amount of tokens allowed for use
+    allowed[_from][msg.sender] = allowed[_from][msg.sender] - _value;
+    emit Transfer(_from, _to, _value);
+    return true;
+}
+```
+
+In order to see how many tokens are allowed to use for a single user, we will write the `allowance` function.
+
+```js
+function allowance(address _owner, address _spender) public view returns (uint256) {
+    return allowed[_owner][_spender];
+}
+```
+
+In order to increase or decrease the `Approval` we will write additional two functions.
+
+```js
+function increaseApproval(address _spender, uint _addedValue) public returns (bool) {
+    allowed[msg.sender][_spender] = allowed[msg.sender][_spender] +_addedValue;
+    emit Approval(msg.sender, _spender, allowed[msg.sender][_spender]);
+    return true;
+}
+
+function decreaseApproval(address _spender, uint _subtractedValue) public returns (bool) {
+    uint oldValue = allowed[msg.sender][_spender];
+    if (_subtractedValue > oldValue) {
+    	allowed[msg.sender][_spender] = 0;
+    } else {
+    	allowed[msg.sender][_spender] = oldValue - _subtractedValue;
+    }
+    emit Approval(msg.sender, _spender, allowed[msg.sender][_spender]);
+    return true;
+}
+```
